@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-08T00:00:00Z",
+  "suite": {
+    "id": "medio",
+    "name": "FisMat Médio",
+    "version": "0.1.0",
+    "repository": "jeanjpimenta/fismat-medio"
+  },
+  "apps": []
+}

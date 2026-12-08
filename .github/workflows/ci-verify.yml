@@ -1,0 +1,62 @@
+name: CI Verify (Windows)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  verify-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Validate suite-manifest.json
+        shell: pwsh
+        run: |
+          $manifest = Get-Content -Raw "suite-manifest.json" | ConvertFrom-Json
+          if ($manifest.schemaVersion -ne 2) { throw "Expected schemaVersion 2" }
+          if ($manifest.suite.id -ne "medio") { throw "Expected suite.id 'medio'" }
+          Write-Host "Manifest valid: $($manifest.suite.name) v$($manifest.suite.version)"
+
+      - name: Verify FisMat Medio Hub (suite)
+        working-directory: suite
+        run: |
+          npm ci
+          npm run build
+          cargo check --manifest-path src-tauri/Cargo.toml
+
+      - name: Verify FisMat Medio Apps (apps/*)
+        shell: pwsh
+        run: |
+          if (Test-Path "apps") {
+            Get-ChildItem -Path "apps" -Directory | ForEach-Object {
+              $appDir = $_.FullName
+              if (Test-Path (Join-Path $appDir "package.json")) {
+                Write-Host "Verifying app: $($_.Name)"
+                Push-Location $appDir
+                try {
+                  npm ci
+                  npm run build
+                  if (Test-Path "src-tauri/Cargo.toml") {
+                    cargo check --manifest-path src-tauri/Cargo.toml
+                  }
+                } finally {
+                  Pop-Location
+                }
+              }
+            }
+          }

@@ -1,0 +1,12 @@
+{
+  "suiteId": "medio",
+  "productName": "FisMat Medio Hub",
+  "windowTitle": "FisMat Médio — Central de Aplicativos",
+  "subtitle": "Ferramentas de Física e Matemática para o Ensino Médio",
+  "identifier": "org.fismat.medio.hub",
+  "upgradeCode": "F15A7001-0001-4000-8000-000000000001",
+  "manifestUrl": "https://github.com/jeanjpimenta/fismat-medio/releases/latest/download/suite-manifest.json",
+  "repositoryUrl": "https://github.com/jeanjpimenta/fismat-medio",
+  "accentColor": "#2563EB",
+  "accentSecondary": "#F59E0B"
+}

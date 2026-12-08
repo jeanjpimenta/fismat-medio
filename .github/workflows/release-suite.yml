@@ -1,0 +1,107 @@
+name: Build & Publish FisMat Médio Suite
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-msi:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build FisMat Medio Hub (MSI)
+        working-directory: suite
+        run: |
+          npm ci
+          npx tauri build --bundles msi
+
+      - name: Build FisMat Medio Apps (MSI)
+        shell: pwsh
+        run: |
+          if (Test-Path "apps") {
+            Get-ChildItem -Path "apps" -Directory | ForEach-Object {
+              $appDir = $_.FullName
+              if ((Test-Path (Join-Path $appDir "package.json")) -and (Test-Path (Join-Path $appDir "src-tauri/tauri.conf.json"))) {
+                Write-Host "Building app MSI: $($_.Name)"
+                Push-Location $appDir
+                try {
+                  npm ci
+                  npx tauri build --bundles msi
+                } finally {
+                  Pop-Location
+                }
+              }
+            }
+          }
+
+      - name: Collect MSI artifacts and generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $outDir = "release-bundle"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+          Get-ChildItem -Path "suite/src-tauri/target/release/bundle/msi" -Filter "*.msi" -ErrorAction SilentlyContinue |
+            Copy-Item -Destination $outDir
+
+          if (Test-Path "apps") {
+            Get-ChildItem -Path "apps" -Directory | ForEach-Object {
+              $msiDir = Join-Path $_.FullName "src-tauri/target/release/bundle/msi"
+              if (Test-Path $msiDir) {
+                Get-ChildItem -Path $msiDir -Filter "*.msi" | Copy-Item -Destination $outDir
+              }
+            }
+          }
+
+          Get-ChildItem -Path $outDir -Filter "*.msi" | ForEach-Object {
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          } | Out-File -FilePath "$outDir/SHA256SUMS.txt" -Encoding ascii
+
+      - name: Upload MSI bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-msi-bundle
+          path: |
+            release-bundle/*.msi
+            release-bundle/SHA256SUMS.txt
+
+  publish-release:
+    needs: [build-windows-msi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: windows-msi-bundle
+          path: release-assets
+
+      - name: Copy suite-manifest.json to release assets
+        run: cp suite-manifest.json release-assets/suite-manifest.json
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/*.msi
+            release-assets/SHA256SUMS.txt
+            release-assets/suite-manifest.json
