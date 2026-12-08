@@ -56,7 +56,10 @@ jobs:
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
           Get-ChildItem -Path "suite/src-tauri/target/release/bundle/msi" -Filter "*.msi" -ErrorAction SilentlyContinue |
-            Copy-Item -Destination $outDir
+            ForEach-Object {
+              Copy-Item -Path $_.FullName -Destination $outDir
+              Copy-Item -Path $_.FullName -Destination (Join-Path $outDir "FisMat-Medio-Hub-latest-x64.msi")
+            }
 
           if (Test-Path "apps") {
             Get-ChildItem -Path "apps" -Directory | ForEach-Object {

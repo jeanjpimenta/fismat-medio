@@ -2,6 +2,16 @@
 
 Central oficial de aplicativos e ferramentas educacionais de **Física** e **Matemática** para o **Ensino Médio**, construída com **Tauri v2 (Rust + React/TypeScript)** e inspirada na arquitetura modular do [ForjaTeX Suite](https://github.com/jeanjpimenta/forjatex-suite) e do ArtCraft Launcher.
 
+## Download (Windows) — Última Versão
+
+Baixe o instalador `.msi` oficial do **FisMat Medio Hub** na última versão disponível:
+
+- **Download direto (Windows 64-bit `.msi`):** [FisMat-Medio-Hub-latest-x64.msi](https://github.com/jeanjpimenta/fismat-medio/releases/latest/download/FisMat-Medio-Hub-latest-x64.msi)
+- **Página da última Release (notas de versão e `SHA256SUMS.txt`):** [Última Release](https://github.com/jeanjpimenta/fismat-medio/releases/latest)
+- **Todas as Releases:** [github.com/jeanjpimenta/fismat-medio/releases](https://github.com/jeanjpimenta/fismat-medio/releases)
+
+> Após instalar o **FisMat Medio Hub**, você poderá descobrir, instalar, atualizar e abrir os aplicativos da suíte diretamente pelo launcher.
+
 ## Estrutura do Repositório
 
 ```text
@@ -26,7 +36,7 @@ npm install
 npm run dev
 ```
 
-Para gerar o executável/instalador Windows `.msi`:
+Para gerar o executável/instalador Windows `.msi` localmente:
 
 ```bash
 cd suite
