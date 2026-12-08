@@ -57,7 +57,8 @@ jobs:
 
           Get-ChildItem -Path "suite/src-tauri/target/release/bundle/msi" -Filter "*.msi" -ErrorAction SilentlyContinue |
             ForEach-Object {
-              Copy-Item -Path $_.FullName -Destination $outDir
+              $dotName = $_.Name -replace ' ', '.'
+              Copy-Item -Path $_.FullName -Destination (Join-Path $outDir $dotName)
               Copy-Item -Path $_.FullName -Destination (Join-Path $outDir "FisMat-Medio-Hub-latest-x64.msi")
             }
 
@@ -65,7 +66,10 @@ jobs:
             Get-ChildItem -Path "apps" -Directory | ForEach-Object {
               $msiDir = Join-Path $_.FullName "src-tauri/target/release/bundle/msi"
               if (Test-Path $msiDir) {
-                Get-ChildItem -Path $msiDir -Filter "*.msi" | Copy-Item -Destination $outDir
+                Get-ChildItem -Path $msiDir -Filter "*.msi" | ForEach-Object {
+                  $dotName = $_.Name -replace ' ', '.'
+                  Copy-Item -Path $_.FullName -Destination (Join-Path $outDir $dotName)
+                }
               }
             }
           }
