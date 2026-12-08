@@ -1,11 +1,26 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-08T00:00:00Z",
+  "updatedAt": "2026-12-08T02:15:00Z",
   "suite": {
     "id": "medio",
     "name": "FisMat Médio",
     "version": "0.1.0",
     "repository": "jeanjpimenta/fismat-medio"
   },
-  "apps": []
+  "apps": [
+    {
+      "id": "cinematica",
+      "name": "FisMat Cinematica",
+      "category": "Física",
+      "description": "Laboratório 3-em-1 de Cinemática (MU, MUV e Queda Livre) com gráficos s×t, v×t e a×t sincronizados, conexão matemática e desafios estilo ENEM.",
+      "version": "0.1.0",
+      "executableName": "fismat-cinematica.exe",
+      "upgradeCode": "F15A7001-0002-4000-8000-000000000002",
+      "iconUrl": "https://raw.githubusercontent.com/jeanjpimenta/fismat-medio/main/apps/cinematica/src-tauri/icons/128x128.png",
+      "windows": {
+        "msiFile": "FisMat.Cinematica_0.1.0_x64_pt-BR.msi",
+        "msiUrl": "https://github.com/jeanjpimenta/fismat-medio/releases/latest/download/FisMat.Cinematica_0.1.0_x64_pt-BR.msi"
+      }
+    }
+  ]
 }

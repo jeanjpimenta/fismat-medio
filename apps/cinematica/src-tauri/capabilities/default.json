@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "default",
+  "description": "Permissões padrão do FisMat Launcher Core",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

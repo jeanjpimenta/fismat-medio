@@ -98,8 +98,27 @@ jobs:
           name: windows-msi-bundle
           path: release-assets
 
-      - name: Copy suite-manifest.json to release assets
-        run: cp suite-manifest.json release-assets/suite-manifest.json
+      - name: Update suite-manifest.json with exact MSI metadata
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if (-not $tag) { $tag = "latest" }
+          $manifest = Get-Content -Raw "suite-manifest.json" | ConvertFrom-Json
+          $manifest.updatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+          $msis = Get-ChildItem -Path "release-assets" -Filter "*.msi"
+          foreach ($app in $manifest.apps) {
+            $match = $msis | Where-Object { $_.Name -replace '[^a-zA-Z0-9]', '' -match ($app.id -replace '[^a-zA-Z0-9]', '') } | Select-Object -First 1
+            if ($match) {
+              $hash = (Get-FileHash -Path $match.FullName -Algorithm SHA256).Hash.ToLower()
+              $app.windows = [PSCustomObject]@{
+                msiFile = $match.Name
+                msiUrl = "https://github.com/$($manifest.suite.repository)/releases/download/$tag/$($match.Name)"
+                sha256 = $hash
+                sizeBytes = $match.Length
+              }
+            }
+          }
+          $manifest | ConvertTo-Json -Depth 10 | Out-File -FilePath "release-assets/suite-manifest.json" -Encoding utf8
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
